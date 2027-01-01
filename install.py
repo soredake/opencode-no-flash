@@ -26,6 +26,7 @@ import ctypes
 import json
 import os
 import shutil
+import subprocess
 import sys
 import winreg
 from ctypes import wintypes
@@ -420,6 +421,19 @@ def remove_stable_files():
         pass
 
 
+def restart_service():
+    """Restart through the installed shim, not a stale inherited PATH."""
+    try:
+        result = subprocess.run([str(stable_exe()), "service", "restart"], check=False, timeout=30)
+        if result.returncode == 0:
+            print("OpenCode service restart command completed; verify the service if needed.")
+            return
+        detail = f"exit code {result.returncode}"
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        detail = str(exc)
+    print(f"Could not restart OpenCode service ({detail}); run 'opencode service restart' manually.", file=sys.stderr)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--uninstall", action="store_true")
@@ -438,6 +452,8 @@ def main() -> int:
     if not install_stable(state):
         return 1
     install_desktop()
+    restart_service()
+    print("OpenChamber is not restarted automatically. Fully quit and reopen OpenChamber to load the updated PATH.")
     return 0
 
 

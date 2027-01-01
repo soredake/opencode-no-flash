@@ -6,7 +6,9 @@ Fixes: https://github.com/anomalyco/opencode/issues/52266
 
 The installer puts a small stable shim at `%LOCALAPPDATA%\Programs\opencode-no-flash\opencode.exe` and adds that folder to the front of your user `PATH`. The shim finds the real WinGet binary at every start, so WinGet updates do not replace the shim. The real OpenCode binaries are not changed for the `PATH` fix.
 
-It also wraps the desktop app's bundled `opencode-cli.exe` the same way.
+It also wraps the desktop app's bundled `opencode-cli.exe` the same way. After a successful installation, the installer restarts the OpenCode service through the installed shim. If the restart fails, it reports how to restart it manually.
+
+OpenChamber is **not** restarted automatically. Fully quit and reopen OpenChamber after installation so it inherits the updated `PATH`; its Settings > General > Server > Restart server option restarts its server, but does not necessarily refresh the desktop app's environment.
 
 ## Super install
 
@@ -88,7 +90,7 @@ Then start the service and check that no console window flashes:
 opencode service restart
 ```
 
-Restart OpenChamber after install or uninstall so its server process uses the new `PATH`.
+Fully quit and reopen OpenChamber after install or uninstall so it inherits the updated `PATH`. The installer does not restart the OpenChamber desktop app.
 
 ## Files
 
